@@ -1,0 +1,414 @@
+/* =====================================
+   共通
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f6f8fc;
+    color: #333;
+    font-family:
+        "Hiragino Sans",
+        "Yu Gothic",
+        sans-serif;
+}
+
+/* =====================================
+   ヘッダー
+===================================== */
+
+header {
+    background: linear-gradient(
+        135deg,
+        #6a8cff,
+        #8ca8ff
+    );
+
+    color: white;
+
+    text-align: center;
+
+    padding: 24px;
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    box-shadow:
+        0 4px 12px
+        rgba(0,0,0,0.1);
+}
+
+/* =====================================
+   レイアウト
+===================================== */
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 16px;
+}
+
+/* =====================================
+   カード
+===================================== */
+
+.card {
+    background: white;
+
+    border-radius: 18px;
+
+    padding: 18px;
+
+    margin-bottom: 18px;
+
+    box-shadow:
+        0 4px 16px
+        rgba(0,0,0,0.08);
+}
+
+/* =====================================
+   見出し
+===================================== */
+
+h2,
+h3 {
+    margin-top: 0;
+}
+
+h3 {
+    color: #4c63d2;
+}
+
+/* =====================================
+   進捗バー
+===================================== */
+
+.progress {
+    width: 100%;
+    height: 24px;
+
+    background: #e4e8f3;
+
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    margin-top: 10px;
+}
+
+.progress-inner {
+
+    width: 0%;
+
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #5fd894,
+            #31c46c
+        );
+
+    transition: 0.3s;
+}
+
+#progressText {
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    text-align: center;
+
+    margin-top: 10px;
+}
+
+/* =====================================
+   タスク
+===================================== */
+
+.task {
+
+    background: #f8f9ff;
+
+    border: 2px solid #e4e8f7;
+
+    border-radius: 14px;
+
+    padding: 14px;
+
+    margin-top: 10px;
+
+    cursor: pointer;
+
+    font-size: 18px;
+
+    transition: 0.2s;
+}
+
+.task:hover {
+
+    background: #eef2ff;
+
+    transform: scale(1.01);
+}
+
+.completed {
+
+    background: #e8fff0;
+
+    border-color: #83dfaa;
+}
+
+/* =====================================
+   ボタン
+===================================== */
+
+button {
+
+    width: 100%;
+
+    border: none;
+
+    border-radius: 14px;
+
+    padding: 16px;
+
+    margin-top: 12px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+/* =====================================
+   履歴ボタン
+===================================== */
+
+.history-button {
+
+    background: #5a7dff;
+
+    color: white;
+}
+
+.history-button:hover {
+
+    background: #4768df;
+}
+
+/* =====================================
+   評価ボタン
+===================================== */
+
+.level-btn {
+    color: #333;
+}
+
+.good-btn {
+
+    background: #c7f7d4;
+}
+
+.good-btn:hover {
+
+    background: #b1efc2;
+}
+
+.normal-btn {
+
+    background: #fff2b8;
+}
+
+.normal-btn:hover {
+
+    background: #ffe98d;
+}
+
+.hard-btn {
+
+    background: #ffe0df;
+}
+
+.hard-btn:hover {
+
+    background: #ffc8c5;
+}
+
+/* =====================================
+   テキスト入力
+===================================== */
+
+textarea {
+
+    width: 100%;
+
+    min-height: 100px;
+
+    border: 2px solid #dbe1f3;
+
+    border-radius: 12px;
+
+    padding: 12px;
+
+    font-size: 16px;
+
+    resize: vertical;
+}
+
+textarea:focus {
+
+    outline: none;
+
+    border-color: #6a8cff;
+}
+
+/* =====================================
+   モーダル
+===================================== */
+
+.modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: white;
+
+    overflow-y: auto;
+
+    padding: 20px;
+
+    z-index: 100;
+}
+
+.hidden {
+
+    display: none;
+}
+
+.close-button {
+
+    background: #999;
+
+    color: white;
+}
+
+/* =====================================
+   応援メッセージ
+===================================== */
+
+.message {
+
+    margin-top: 16px;
+
+    padding: 16px;
+
+    border-radius: 14px;
+
+    background: #fff9d9;
+
+    border-left: 6px solid #ffd54f;
+
+    white-space: pre-line;
+
+    line-height: 1.7;
+}
+
+/* =====================================
+   学習履歴
+===================================== */
+
+#historyList .card {
+
+    margin-bottom: 20px;
+}
+
+/* =====================================
+   ごほうび達成
+===================================== */
+
+.reward-complete {
+
+    background:
+      linear-gradient(
+        135deg,
+        #ffe56d,
+        #ffd54f
+      );
+
+    color: #7a5200;
+
+    text-align: center;
+
+    font-size: 24px;
+
+    font-weight: bold;
+
+    padding: 24px;
+
+    border-radius: 20px;
+
+    animation:
+      pop 0.5s ease;
+}
+
+@keyframes pop {
+
+    0% {
+        transform: scale(0.9);
+    }
+
+    70% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* =====================================
+   iPad・スマホ
+===================================== */
+
+@media(max-width:768px){
+
+    header{
+        font-size:24px;
+    }
+
+    .task{
+        font-size:16px;
+    }
+
+    button{
+        font-size:17px;
+    }
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:2px solid #dbe1f3;
+    margin-bottom:12px;
+    font-size:16px;
+}
+
+.manage-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+.manage-item label{
+    flex:1;
+}
