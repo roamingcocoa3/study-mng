@@ -10,25 +10,51 @@
 let currentTask = null;
 
 let lectureMaster =
-  JSON.parse(
-    localStorage.getItem(
-      "lectureMaster"
-    )
-  ) || [];
+    JSON.parse(
+        localStorage.getItem("lectureMaster")
+    ) || [];
 
 let currentChallenge =
-  JSON.parse(
-    localStorage.getItem(
-      "currentChallenge"
-    )
-  ) || [];
+    JSON.parse(
+        localStorage.getItem("currentChallenge")
+    ) || [];
 
 let records =
-  JSON.parse(
-    localStorage.getItem(
-      "records"
-    )
-  ) || {};
+    JSON.parse(
+        localStorage.getItem("records")
+    ) || {};
+
+
+// ---------------------------
+// チャレンジ設定
+// ---------------------------
+
+// settings.js の値を初期値として使用する
+// 管理画面で変更した値があればそちらを優先
+
+let challengeSettings =
+    JSON.parse(
+        localStorage.getItem("challengeSettings")
+    ) || {
+        title: settings.challengeTitle,
+        deadline: settings.deadline,
+        reward: settings.reward
+    };
+
+
+// ---------------------------
+// HTML表示用の文字列変換
+// ---------------------------
+
+function escapeHTML(value) {
+
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
 
 // ---------------------------
@@ -37,26 +63,77 @@ let records =
 
 function initializePage() {
 
-  document.getElementById(
-    "title"
-  ).textContent =
-    settings.challengeTitle;
+    renderChallengeSettings();
 
-  document.getElementById(
-    "deadline"
-  ).textContent =
-    "期限 : " +
-    settings.deadline;
+    showRandomMessage();
 
-  document.getElementById(
-    "reward"
-  ).textContent =
-    "ごほうび : " +
-    settings.reward;
+    renderTasks();
+}
 
-  showRandomMessage();
 
-  renderTasks();
+// ---------------------------
+// チャレンジ設定表示
+// ---------------------------
+
+function renderChallengeSettings() {
+
+    document.getElementById("title")
+        .textContent =
+        challengeSettings.title;
+
+    document.getElementById("deadline")
+        .textContent =
+        "期限 : " + challengeSettings.deadline;
+
+    document.getElementById("reward")
+        .textContent =
+        "ごほうび : " + challengeSettings.reward;
+}
+
+
+// ---------------------------
+// チャレンジ設定保存
+// ---------------------------
+
+function saveChallengeSettings() {
+
+    const title =
+        document.getElementById("editTitle")
+        .value.trim();
+
+    const deadline =
+        document.getElementById("editDeadline")
+        .value;
+
+    const reward =
+        document.getElementById("editReward")
+        .value.trim();
+
+    // 入力チェック
+    if (!title || !deadline || !reward) {
+
+        alert("すべての項目を入力してください");
+
+        return;
+    }
+
+    // 設定変更
+    challengeSettings = {
+        title: title,
+        deadline: deadline,
+        reward: reward
+    };
+
+    // 端末に保存
+    localStorage.setItem(
+        "challengeSettings",
+        JSON.stringify(challengeSettings)
+    );
+
+    // ホーム画面を更新
+    renderChallengeSettings();
+
+    alert("設定を保存しました！");
 }
 
 
@@ -66,17 +143,21 @@ function initializePage() {
 
 function showRandomMessage() {
 
-  const msg =
-    settings.encouragements[
-      Math.floor(
-        Math.random() *
-        settings.encouragements.length
-      )
-    ];
+    const messages = settings.encouragements;
 
-  document.getElementById(
-    "encouragement"
-  ).textContent = msg;
+    if (!messages || messages.length === 0) {
+        return;
+    }
+
+    const msg =
+        messages[
+            Math.floor(
+                Math.random() * messages.length
+            )
+        ];
+
+    document.getElementById("encouragement")
+        .textContent = msg;
 }
 
 
@@ -86,84 +167,76 @@ function showRandomMessage() {
 
 function renderTasks() {
 
-  const taskList =
-    document.getElementById(
-      "taskList"
-    );
+    let html = "";
 
-  let html = "";
+    currentChallenge.forEach(key => {
 
-  currentChallenge.forEach(key => {
+        const lecture =
+            lectureMaster.find(
+                item => item.key === key
+            );
 
-    const lecture =
-      lectureMaster.find(
-        item =>
-          item.key === key
-      );
+        if (!lecture) {
+            return;
+        }
 
-    if (!lecture) {
-      return;
-    }
+        const done =
+            records[key] &&
+            records[key].history &&
+            records[key].history.length > 0;
 
-    const done =
-      records[key];
+        html += `
+            <div
+                class="task ${done ? "completed" : ""}"
+                data-key="${escapeHTML(key)}"
+                onclick="openTask(this.dataset.key)">
 
-    html += `
-      <div
-        class="task ${done ? 'completed' : ''}"
-        onclick="openTask('${key}')">
+                ${done ? "✅" : "⬜"}
+                ${escapeHTML(lecture.title)}
 
-        ${done ? '✅' : '⬜'}
-        ${lecture.title}
+            </div>
+        `;
+    });
 
-      </div>
-    `;
-  });
+    document.getElementById("taskList")
+        .innerHTML =
+        html || "<p>まだ講義が登録されていません</p>";
 
-  taskList.innerHTML = html;
+    updateProgress();
 
-  updateProgress();
-  renderReview();
+    renderReview();
 }
 
 
 // ---------------------------
-// 学習開始
+// 学習記録画面
 // ---------------------------
 
 function openTask(key) {
 
-  currentTask =
-    lectureMaster.find(
-      x => x.key === key
-    );
+    currentTask =
+        lectureMaster.find(
+            item => item.key === key
+        );
 
-  if (!currentTask) {
-    return;
-  }
+    if (!currentTask) {
+        return;
+    }
 
-  document.getElementById(
-    "taskTitle"
-  ).textContent =
-    currentTask.title;
+    document.getElementById("taskTitle")
+        .textContent = currentTask.title;
 
-  document.getElementById(
-    "understood"
-  ).value = "";
+    document.getElementById("understood")
+        .value = "";
 
-  document.getElementById(
-    "help"
-  ).value = "";
+    document.getElementById("help")
+        .value = "";
 
-  document.getElementById(
-    "reactionMessage"
-  ).textContent = "";
+    document.getElementById("reactionMessage")
+        .textContent = "";
 
-  document.getElementById(
-    "recordModal"
-  ).classList.remove(
-    "hidden"
-  );
+    document.getElementById("recordModal")
+        .classList.remove("hidden");
 }
 
 
@@ -173,79 +246,70 @@ function openTask(key) {
 
 function saveRecord(level) {
 
-  const key =
-    currentTask.key;
+    if (!currentTask) {
+        return;
+    }
 
-  if (!records[key]) {
+    if (!settings.reactions[level]) {
+        return;
+    }
 
-    records[key] = {
+    const key = currentTask.key;
 
-      title:
-        currentTask.title,
+    if (!records[key]) {
 
-      firstDate:
-        new Date()
-          .toLocaleDateString(),
+        records[key] = {
 
-      history: []
+            title: currentTask.title,
 
-    };
-  }
+            firstDate:
+                new Date().toLocaleDateString("ja-JP"),
 
-  records[key].title =
-    currentTask.title;
+            history: []
 
-  records[key].history.push({
+        };
+    }
 
-    date:
-      new Date()
-        .toLocaleDateString(),
+    records[key].title =
+        currentTask.title;
 
-    level:
+    records[key].history.push({
 
-      level,
+        date:
+            new Date().toLocaleDateString("ja-JP"),
 
-    understood:
-      document.getElementById(
-        "understood"
-      ).value,
+        level: level,
 
-    help:
-      document.getElementById(
-        "help"
-      ).value
+        understood:
+            document.getElementById("understood")
+            .value,
 
-  });
+        help:
+            document.getElementById("help")
+            .value
+    });
 
-  localStorage.setItem(
-    "records",
-    JSON.stringify(
-      records
-    )
-  );
+    localStorage.setItem(
+        "records",
+        JSON.stringify(records)
+    );
 
-  document.getElementById(
-    "reactionMessage"
-  ).textContent =
-    settings.reactions[
-      level
-    ].message;
+    document.getElementById("reactionMessage")
+        .textContent =
+        settings.reactions[level].message;
 
-  renderTasks();
+    renderTasks();
 }
 
 
 // ---------------------------
-// モーダル閉じる
+// 学習記録を閉じる
 // ---------------------------
 
 function closeModal() {
 
-  document.getElementById(
-    "recordModal"
-  ).classList.add(
-    "hidden"
-  );
+    document.getElementById("recordModal")
+        .classList.add("hidden");
 }
 
 
@@ -255,252 +319,228 @@ function closeModal() {
 
 function updateProgress() {
 
-  let completed = 0;
+    let completed = 0;
 
-  currentChallenge.forEach(
-    key => {
+    currentChallenge.forEach(key => {
 
-      if (records[key]) {
-        completed++;
-      }
+        const data = records[key];
 
+        if (
+            data &&
+            data.history &&
+            data.history.length > 0
+        ) {
+            completed++;
+        }
+    });
+
+    const total = currentChallenge.length;
+
+    const percent =
+        total === 0
+            ? 0
+            : Math.round(
+                completed / total * 100
+            );
+
+    document.getElementById("progressBar")
+        .style.width = percent + "%";
+
+    const text =
+        document.getElementById("progressText");
+
+    if (total > 0 && completed === total) {
+
+        text.textContent =
+            "🎉 チャレンジ達成！ ごほうび：" +
+            challengeSettings.reward;
+
+    } else {
+
+        text.textContent =
+            `${completed}/${total} 完了 (${percent}%)`;
     }
-  );
-
-  const total =
-    currentChallenge.length;
-
-  const percent =
-    total === 0
-      ? 0
-      : Math.round(
-          completed /
-            total *
-            100
-        );
-
-  document.getElementById(
-    "progressBar"
-  ).style.width =
-    percent + "%";
-
-  document.getElementById(
-    "progressText"
-  ).textContent =
-    `${completed}/${total} 完了 (${percent}%)`;
-
 }
 
 
 // ---------------------------
-// 一緒にやろうリスト
+// 今度は一緒にやろう
 // ---------------------------
 
 function renderReview() {
 
-  let html = "";
+    let html = "";
 
-  currentChallenge.forEach(
-    key => {
+    currentChallenge.forEach(key => {
 
-      const data =
-        records[key];
+        const data = records[key];
 
-      if (!data) {
-        return;
-      }
+        if (
+            !data ||
+            !data.history ||
+            data.history.length === 0
+        ) {
+            return;
+        }
 
-      const latest =
-        data.history[
-          data.history.length - 1
-        ];
+        const latest =
+            data.history[
+                data.history.length - 1
+            ];
 
-      if (
-        latest &&
-        latest.level ===
-          "hard"
-      ) {
+        if (latest.level === "hard") {
 
-        html += `
-          <div class="task">
-            🌱 ${data.title}
-          </div>
-        `;
-      }
-    }
-  );
+            html += `
+                <div class="task">
+                    🌱 ${escapeHTML(data.title)}
+                </div>
+            `;
+        }
+    });
 
-  if (html === "") {
-
-    html =
-      "<p>今はありません✨</p>";
-  }
-
-  document.getElementById(
-    "reviewList"
-  ).innerHTML = html;
+    document.getElementById("reviewList")
+        .innerHTML =
+        html || "<p>今はありません✨</p>";
 }
 
 
 // ---------------------------
-// 履歴表示
+// 学習履歴表示
 // ---------------------------
 
 function showHistory() {
 
-  let html = "";
+    let html = "";
 
-  Object.keys(records)
-    .sort()
-    .forEach(key => {
+    Object.keys(records)
+        .sort()
+        .forEach(key => {
 
-      const data =
-        records[key];
+            const data = records[key];
 
-      html += `
-        <div class="card">
+            if (
+                !data ||
+                !Array.isArray(data.history)
+            ) {
+                return;
+            }
 
-        <h3>
-          ${data.title}
-        </h3>
+            html += `
+                <div class="card">
 
-        <small>
-        初回記録:
-        ${data.firstDate}
-        </small>
+                    <h3>
+                        ${escapeHTML(data.title || key)}
+                    </h3>
 
-        <hr>
-      `;
+                    <small>
+                        初回記録:
+                        ${escapeHTML(data.firstDate || "-")}
+                    </small>
 
-      data.history.forEach(
-        h => {
+                    <hr>
+            `;
 
-          let icon =
-            "";
+            data.history.forEach(h => {
 
-          let label =
-            "";
+                let label = "";
 
-          switch (
-            h.level
-          ) {
+                switch (h.level) {
 
-            case "good":
-              icon = "😊";
-              label =
-                "わかった！";
-              break;
+                    case "good":
+                        label = "😊 わかった！";
+                        break;
 
-            case "normal":
-              icon = "😐";
-              label =
-             "もう一回見たい";
-              break;
+                    case "normal":
+                        label = "😐 もう一回見たい";
+                        break;
 
-            case "hard":
-              icon = "😖";
-              label =
-             "一緒にやりたい";
-              break;
-          }
+                    case "hard":
+                        label = "😖 一緒にやりたい";
+                        break;
+                }
 
-          html += `
+                html += `
+                    <div style="margin-bottom:18px;">
 
-          <div
-            style="
-              margin-bottom:18px;
-            ">
+                        <strong>
+                            ${escapeHTML(h.date)}
+                        </strong>
 
-            <strong>
-            ${h.date}
-            </strong>
+                        <p>${label}</p>
 
-            <br>
+                        <strong>わかったこと</strong>
 
-            ${icon}
-            ${label}
+                        <p>
+                            ${escapeHTML(h.understood || "-")}
+                        </p>
 
-            <br><br>
+                        <strong>一緒にやりたいこと</strong>
 
-            わかったこと
+                        <p>
+                            ${escapeHTML(h.help || "-")}
+                        </p>
 
-            <br>
+                        <hr>
 
-            ${h.understood || "-"}
+                    </div>
+                `;
+            });
 
-            <br><br>
+            html += "</div>";
+        });
 
-            一緒にやりたいこと
+    document.getElementById("historyList")
+        .innerHTML =
+        html || "<p>まだ記録はありません</p>";
 
-            <br>
-
-            ${h.help || "-"}
-
-            <hr>
-
-          </div>
-          `;
-        }
-      );
-
-      html +=
-        "</div>";
-    });
-
-  if (html === "") {
-
-    html =
-      "<p>まだ記録はありません</p>";
-  }
-
-  document.getElementById(
-    "historyList"
-  ).innerHTML = html;
-
-  document.getElementById(
-    "historyModal"
-  ).classList.remove(
-    "hidden"
-  );
+    document.getElementById("historyModal")
+        .classList.remove("hidden");
 }
 
 
 // ---------------------------
-// 履歴閉じる
+// 学習履歴を閉じる
 // ---------------------------
 
 function closeHistory() {
 
-  document.getElementById(
-    "historyModal"
-  ).classList.add(
-    "hidden"
-  );
+    document.getElementById("historyModal")
+        .classList.add("hidden");
 }
 
 
 // ---------------------------
-// 管理画面
+// 管理画面を開く
 // ---------------------------
 
 function showManageModal() {
 
-  renderManageList();
+    // 保存済み設定を入力欄に表示
 
-  document.getElementById(
-    "manageModal"
-  ).classList.remove(
-    "hidden"
-  );
+    document.getElementById("editTitle")
+        .value = challengeSettings.title;
+
+    document.getElementById("editDeadline")
+        .value = challengeSettings.deadline;
+
+    document.getElementById("editReward")
+        .value = challengeSettings.reward;
+
+    renderManageList();
+
+    document.getElementById("manageModal")
+        .classList.remove("hidden");
 }
+
+
+// ---------------------------
+// 管理画面を閉じる
+// ---------------------------
 
 function closeManageModal() {
 
-  document.getElementById(
-    "manageModal"
-  ).classList.add(
-    "hidden"
-  );
+    document.getElementById("manageModal")
+        .classList.add("hidden");
 }
 
 
@@ -510,139 +550,122 @@ function closeManageModal() {
 
 function addLecture() {
 
-  const title =
-    document
-      .getElementById(
-        "newLecture"
-      )
-      .value
-      .trim();
+    const input =
+        document.getElementById("newLecture");
 
-  if (!title) {
-    return;
-  }
+    const title = input.value.trim();
 
-  const key =
-    "lecture_" +
-    Date.now();
+    if (!title) {
+        alert("講義名を入力してください");
+        return;
+    }
 
-  lectureMaster.push({
+    const key =
+        "lecture_" +
+        Date.now() +
+        "_" +
+        Math.random().toString(36).slice(2, 8);
 
-    key: key,
+    lectureMaster.push({
+        key: key,
+        title: title
+    });
 
-    title: title
-
-  });
-
-  localStorage.setItem(
-    "lectureMaster",
-    JSON.stringify(
-      lectureMaster
-    )
-  );
-
-  document.getElementById(
-    "newLecture"
-  ).value = "";
-
-  renderManageList();
-}
-
-
-// ---------------------------
-// チャレンジ選択
-// ---------------------------
-
-function toggleChallenge(
-  key
-) {
-
-  if (
-    currentChallenge.includes(
-      key
-    )
-  ) {
-
-    currentChallenge =
-      currentChallenge.filter(
-        item =>
-          item !== key
-      );
-
-  } else {
-
-    currentChallenge.push(
-      key
+    localStorage.setItem(
+        "lectureMaster",
+        JSON.stringify(lectureMaster)
     );
-  }
 
-  localStorage.setItem(
-    "currentChallenge",
-    JSON.stringify(
-      currentChallenge
-    )
-  );
+    input.value = "";
 
-  renderManageList();
-  renderTasks();
+    renderManageList();
 }
 
 
 // ---------------------------
-// 管理リスト
+// 今週のチャレンジ選択
+// ---------------------------
+
+function toggleChallenge(key) {
+
+    if (currentChallenge.includes(key)) {
+
+        currentChallenge =
+            currentChallenge.filter(
+                item => item !== key
+            );
+
+    } else {
+
+        currentChallenge.push(key);
+    }
+
+    localStorage.setItem(
+        "currentChallenge",
+        JSON.stringify(currentChallenge)
+    );
+
+    renderManageList();
+
+    renderTasks();
+}
+
+
+// ---------------------------
+// 管理リスト表示
 // ---------------------------
 
 function renderManageList() {
 
-  let html = "";
+    const container =
+        document.getElementById("manageList");
 
-  lectureMaster.forEach(
-    lecture => {
+    container.innerHTML = "";
 
-      const checked =
-        currentChallenge.includes(
-          lecture.key
-        );
+    lectureMaster.forEach(lecture => {
 
-      html += `
-        <div class="manage-item">
+        const row =
+            document.createElement("div");
 
-          <input
-            type="checkbox"
+        row.className = "manage-item";
 
-            ${
-              checked
-                ? "checked"
-                : ""
-            }
+        const checkbox =
+            document.createElement("input");
 
-            onchange="
-            toggleChallenge(
-            '${lecture.key}'
-            )
-            ">
+        checkbox.type = "checkbox";
 
-          <label>
-            ${lecture.title}
-          </label>
+        checkbox.checked =
+            currentChallenge.includes(lecture.key);
 
-        </div>
-      `;
-    }
-  );
+        const label =
+            document.createElement("label");
 
-  document.getElementById(
-    "manageList"
-  ).innerHTML = html;
+        label.textContent = lecture.title;
+
+        checkbox.addEventListener("change", () => {
+            toggleChallenge(lecture.key);
+        });
+
+        row.appendChild(checkbox);
+        row.appendChild(label);
+
+        container.appendChild(row);
+    });
 }
+
+
+// ---------------------------
+// 今週のチャレンジをクリア
+// ---------------------------
 
 function clearWeeklyChallenge() {
 
-    if (
-        !confirm(
-            "今週のチャレンジをすべて解除しますか？"
-        )
-    ) {
+    const result = confirm(
+        "今週のチャレンジをすべて解除しますか？\n" +
+        "学習履歴は削除されません。"
+    );
+
+    if (!result) {
         return;
     }
 
@@ -654,8 +677,10 @@ function clearWeeklyChallenge() {
     );
 
     renderManageList();
+
     renderTasks();
 }
+
 
 // ---------------------------
 // 起動

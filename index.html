@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -18,11 +19,9 @@
 <div class="container">
 
     <!-- チャレンジ情報 -->
-
     <div class="card">
 
         <p id="deadline"></p>
-
         <p id="reward"></p>
 
         <div class="progress">
@@ -35,44 +34,34 @@
 
     </div>
 
-    <!-- 今日のメッセージ -->
-
+    <!-- 応援メッセージ -->
     <div class="card">
 
-        <h3>
-            🌱 今日のメッセージ
-        </h3>
+        <h3>🌱 今日のメッセージ</h3>
 
         <p id="encouragement"></p>
 
     </div>
 
     <!-- 今週のチャレンジ -->
-
     <div class="card">
 
-        <h3>
-            📚 今週のチャレンジ
-        </h3>
+        <h3>📚 今週のチャレンジ</h3>
 
         <div id="taskList"></div>
 
     </div>
 
     <!-- 復習候補 -->
-
     <div class="card">
 
-        <h3>
-            🌱 今度は一緒にやろう
-        </h3>
+        <h3>🌱 今度は一緒にやろう</h3>
 
         <div id="reviewList"></div>
 
     </div>
 
     <!-- 学習履歴 -->
-
     <button
         class="history-button"
         onclick="showHistory()">
@@ -82,7 +71,6 @@
     </button>
 
     <!-- 管理画面 -->
-
     <button
         class="history-button"
         onclick="showManageModal()">
@@ -92,6 +80,7 @@
     </button>
 
 </div>
+
 
 <!-- ========================= -->
 <!-- 学習記録 -->
@@ -106,6 +95,20 @@
         動画を最後まで見て、
         チャレンジできたことが大切だよ✨
     </p>
+
+    <h3>今日わかったこと</h3>
+
+    <textarea
+        id="understood"
+        placeholder="気づいたことを書こう"></textarea>
+
+    <h3>一緒にやりたいこと</h3>
+
+    <textarea
+        id="help"
+        placeholder="あとで一緒に見たいことを書こう"></textarea>
+
+    <h3>どうだった？</h3>
 
     <button
         class="level-btn good-btn"
@@ -131,28 +134,8 @@
 
     </button>
 
-    <h3>
-        今日わかったこと
-    </h3>
-
-    <textarea
-        id="understood"
-        placeholder="気づいたことを書こう">
-    </textarea>
-
-    <h3>
-        一緒にやりたいこと
-    </h3>
-
-    <textarea
-        id="help"
-        placeholder="あとで一緒に見たいことを書こう">
-    </textarea>
-
-    <div
-        id="reactionMessage"
-        class="message">
-    </div>
+    <div id="reactionMessage"
+         class="message"></div>
 
     <button
         class="close-button"
@@ -164,6 +147,7 @@
 
 </div>
 
+
 <!-- ========================= -->
 <!-- 学習履歴 -->
 <!-- ========================= -->
@@ -171,13 +155,9 @@
 <div id="historyModal"
      class="modal hidden">
 
-    <h2>
-        📖 学習履歴
-    </h2>
+    <h2>📖 学習履歴</h2>
 
-    <p>
-        がんばりの記録だよ✨
-    </p>
+    <p>がんばりの記録だよ✨</p>
 
     <div id="historyList"></div>
 
@@ -191,6 +171,7 @@
 
 </div>
 
+
 <!-- ========================= -->
 <!-- チャレンジ管理 -->
 <!-- ========================= -->
@@ -198,47 +179,88 @@
 <div id="manageModal"
      class="modal hidden">
 
-    <h2>
-        ⚙️ チャレンジ管理
-    </h2>
+    <h2>⚙️ チャレンジ管理</h2>
 
-    <h3>
-        新しい講義を追加
-    </h3>
+    <!-- チャレンジ設定 -->
+    <div class="card">
 
-    <input
-        type="text"
-        id="newLecture"
-        placeholder="例：算数 基礎 第4講">
+        <h3>📝 チャレンジの設定</h3>
 
-    <button onclick="addLecture()">
+        <label for="editTitle">
+            チャレンジ名
+        </label>
 
-        ＋ 講義追加
+        <input
+            type="text"
+            id="editTitle"
+            placeholder="例：今週の先取り学習">
 
-    </button>
+        <label for="editDeadline">
+            期限
+        </label>
 
-    <hr>
+        <input
+            type="date"
+            id="editDeadline">
 
-    <h3>
-        今週のチャレンジ
-    </h3>
+        <label for="editReward">
+            ごほうび
+        </label>
 
-    <p>
-        チェックした講義が
-        今週のチャレンジになります
-    </p>
+        <input
+            type="text"
+            id="editReward"
+            placeholder="例：好きなお菓子を買う">
 
-    <div id="manageList"></div>
+        <button
+            class="history-button"
+            onclick="saveChallengeSettings()">
 
-    <hr>
+            💾 設定を保存
 
-    <button
-        class="danger-button"
-        onclick="clearWeeklyChallenge()">
+        </button>
 
-        🗑 今週のチャレンジをクリア
+    </div>
 
-    </button>
+    <!-- 講義追加 -->
+    <div class="card">
+
+        <h3>📚 新しい講義を追加</h3>
+
+        <input
+            type="text"
+            id="newLecture"
+            placeholder="例：算数 基礎 第4講">
+
+        <button onclick="addLecture()">
+            ＋ 講義追加
+        </button>
+
+    </div>
+
+    <!-- チャレンジ選択 -->
+    <div class="card">
+
+        <h3>今週のチャレンジ</h3>
+
+        <p>
+            チェックした講義が
+            今週のチャレンジになります。
+        </p>
+
+        <div id="manageList"></div>
+
+        <hr>
+
+        <button
+            class="danger-button"
+            onclick="clearWeeklyChallenge()">
+
+            🗑 今週のチャレンジをクリア
+
+        </button>
+
+    </div>
 
     <button
         class="close-button"
@@ -250,9 +272,11 @@
 
 </div>
 
+
+<!-- JavaScript -->
+
 <script src="settings.js"></script>
 <script src="app.js"></script>
 
 </body>
-
 </html>
